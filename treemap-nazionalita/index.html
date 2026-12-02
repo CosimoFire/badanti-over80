@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Da dove vengono le badanti – Radar QN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<style>
+  .cell { stroke: var(--bg); stroke-width: 2; cursor: pointer; }
+  .tm-n { font-size: 13px; font-weight: 600; }
+  .tm-v { font-size: 12px; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main class="radar">
+  <header>
+    <h1 class="r-title">Da dove vengono le badanti</h1>
+    <p class="r-sub">Badanti con contratto regolare per area geografica di provenienza, in percentuale sul totale. Anno 2025</p>
+  </header>
+  <figure class="r-chart" id="chart" style="margin-top:20px"></figure>
+  <p class="r-note">Rapporti di lavoro registrati dall’Inps. Altre aree: Europa occidentale, America del Nord e Oceania.</p>
+  <footer class="r-foot">
+    <span>Fonte: Inps, Osservatorio sui lavoratori domestici (badanti, 2025)</span>
+    <span>Elaborazione Radar – QN</span>
+  </footer>
+</main>
+<script>
+(function () {
+  var R = Radar, fmt = R.fmt;
+  R.loadCSV("../data/nazionalita.csv").then(function (rows) {
+    var data = rows.map(function (r) { return { n: r["Area"], v: R.num(r["Badanti"]) }; });
+    var tot = d3.sum(data, function (d) { return d.v; });
+    var host = document.getElementById("chart"), tip = R.tooltip(host);
+    var stranieri = data.filter(function (d) { return d.n !== "Italia"; }).sort(function (a, b) { return b.v - a.v; });
+    function rango(d) { return stranieri.indexOf(d); }
+    function colore(d) {
+      if (d.n === "Italia") return "var(--grey-4)";
+      var k = rango(d);
+      return k === 0 ? "var(--blue-1)" : k < 3 ? "var(--blue-2)" : k < 6 ? "var(--blue-3)" : "var(--blue-4)";
+    }
+    function testoChiaro(d) { return d.n !== "Italia" && rango(d) < 6; }
+    var big = stranieri[0], ita = data.filter(function (d) { return d.n === "Italia"; })[0];
+    var rect = d3.select(null);
+    R.dismissOutside(host, function () { tip.hide(); rect.style("opacity", 1); });
+    R.responsive(host, function (W, phase) {
+      var narrow = R.isNarrow(W), H = narrow ? Math.round(W * 1.2) : Math.round(W * 0.62);
+      var root = d3.hierarchy({ children: data }).sum(function (d) { return d.v; }).sort(function (a, b) { return b.value - a.value; });
+      d3.treemap().size([W, H]).round(true).tile(d3.treemapSquarify.ratio(1.3))(root);
+      d3.select(host).select("svg").remove();
+      var svg = d3.select(host).insert("svg", ".r-tip").attr("width", W).attr("height", H).attr("role", "img")
+        .attr("aria-label", "Treemap: il " + fmt(big.v / tot * 100, 0) + "% delle badanti regolari viene da " + big.n + ", il " + fmt(ita.v / tot * 100, 0) + "% è italiano.");
+      svg.append("title").text("Badanti per area geografica di provenienza, 2025");
+      var g = svg.selectAll("g.c").data(root.leaves()).join("g").attr("class", "c")
+        .attr("transform", function (l) { return "translate(" + l.x0 + "," + l.y0 + ")"; });
+      rect = g.append("rect").attr("class", "cell mark")
+        .attr("width", function (l) { return l.x1 - l.x0; }).attr("height", function (l) { return l.y1 - l.y0; })
+        .style("fill", function (l) { return colore(l.data); });
+      g.each(function (l) {
+        var w = l.x1 - l.x0, h = l.y1 - l.y0, d = l.data, sel = d3.select(this);
+        if (w < 64 || h < 42) return;
+        var c = testoChiaro(d) ? "#fff" : "#1a1a1a";
+        var t = sel.append("text").attr("class", "tm-n").attr("x", 8).attr("y", 18).style("fill", c).style("pointer-events", "none").text(d.n);
+        R.wrap(t, w - 14);
+        var nl = Math.max(1, t.selectAll("tspan").size());
+        if (18 + nl * 17 > h - 4) return;
+        sel.append("text").attr("class", "tm-v").attr("x", 8).attr("y", 18 + nl * 17).style("fill", c).style("pointer-events", "none")
+          .text(fmt(d.v / tot * 100, 1) + "%");
+      });
+      R.enter(g, phase, function (s) { s.style("opacity", 0); }, function (s) { s.style("opacity", 1); });
+      rect.on("pointermove pointerdown", function (ev, l) {
+        var pt = d3.pointer(ev, host);
+        rect.style("opacity", function (x) { return x === l ? 1 : 0.28; });
+        tip.show(R.tipHTML({ title: l.data.n, value: fmt(l.data.v / tot * 100, 1) + "%", unit: "del totale",
+          rows: [["Badanti regolari", fmt(l.data.v, 0)]] }), pt[0], pt[1]);
+      }).on("pointerleave", function (ev) { if (ev.pointerType === "mouse") { tip.hide(); rect.style("opacity", 1); } });
+    });
+  }).catch(function (e) { R.fail("#chart", e); });
+})();
+</script>
+</body>
+</html>

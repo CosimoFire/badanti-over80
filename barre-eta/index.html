@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Badanti per età – Radar QN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<style>
+  .lab { font-size: 13px; }
+  .val { font-size: 13px; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main class="radar">
+  <header>
+    <h1 class="r-title">Le badanti per età</h1>
+    <p class="r-sub">Badanti con contratto regolare per classe di età. Anno 2025</p>
+  </header>
+  <figure class="r-chart" id="chart" style="margin-top:20px"></figure>
+  <p class="r-note">Rapporti di lavoro registrati dall’Inps.</p>
+  <footer class="r-foot">
+    <span>Fonte: Inps, Osservatorio sui lavoratori domestici (badanti, 2025)</span>
+    <span>Elaborazione Radar – QN</span>
+  </footer>
+</main>
+<script>
+(function () {
+  var R = Radar, fmt = R.fmt;
+  R.loadCSV("../data/eta.csv").then(function (rows) {
+    var data = rows.map(function (r) { return { c: r["Classe"], v: R.num(r["Badanti"]) }; });
+    var max = d3.max(data, function (d) { return d.v; });
+    var top = data.filter(function (d) { return d.v === max; })[0];
+    var host = document.getElementById("chart");
+    R.responsive(host, function (W, phase) {
+      var L = 82, RV = 58, bh = 22, gap = 8, H = data.length * (bh + gap) - gap;
+      var x = d3.scaleLinear().domain([0, max]).range([0, W - L - RV]);
+      d3.select(host).select("svg").remove();
+      var svg = d3.select(host).append("svg").attr("width", W).attr("height", H).attr("role", "img")
+        .attr("aria-label", "Barre: la classe di età più numerosa è " + top.c + " anni, con " + fmt(top.v, 0) + " badanti regolari.");
+      svg.append("title").text("Badanti regolari per classe di età, 2025");
+      var g = svg.selectAll("g").data(data).join("g").attr("transform", function (d, i) { return "translate(0," + i * (bh + gap) + ")"; });
+      g.append("text").attr("class", "lab").attr("y", bh / 2).attr("dy", "0.35em").style("fill", "var(--ink)").text(function (d) { return d.c; });
+      var bar = g.append("path").attr("class", "mark").style("fill", function (d) { return d === top ? "var(--red)" : "var(--blue)"; });
+      var val = g.append("text").attr("class", "val").attr("y", bh / 2).attr("dy", "0.35em").style("fill", "var(--ink)");
+      function set(k) {
+        bar.attr("d", function (d) { return R.barPathH(L, 0, x(d.v) * k, bh, 2); });
+        val.attr("x", function (d) { return L + x(d.v) * k + 6; }).text(function (d) { return fmt(Math.round(d.v * k), 0); });
+      }
+      if (phase === "play") {
+        set(0);
+        d3.select(host).transition().duration(750).ease(d3.easeCubicOut).tween("grow", function () { return set; });
+      } else set(phase === "pre" ? 0 : 1);
+    });
+  }).catch(function (e) { R.fail("#chart", e); });
+})();
+</script>
+</body>
+</html>
