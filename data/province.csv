@@ -1,0 +1,108 @@
+Sigla;Provincia;Regione;Badanti regolari;Badanti stimate;Over 80;Ogni 100 over 80
+AG;Agrigento;Sicilia;885;2384;29487;8,1
+AL;Alessandria;Piemonte;2482;3886;39463;9,8
+AN;Ancona;Marche;4798;9039;41554;21,8
+AO;Aosta;Valle d'Aosta;1105;1730;10088;17,1
+AR;Arezzo;Toscana;3881;7311;28980;25,2
+AP;Ascoli Piceno;Marche;1870;3523;18267;19,3
+AT;Asti;Piemonte;1317;2062;18612;11,1
+AV;Avellino;Campania;1973;5314;28453;18,7
+BA;Bari;Puglia;4901;13200;85268;15,5
+BT;Barletta-Andria-Trani;Puglia;739;1990;23145;8,6
+BL;Belluno;Veneto;1494;2339;17965;13,0
+BN;Benevento;Campania;1426;3841;20164;19,0
+BG;Bergamo;Lombardia;6058;9484;76388;12,4
+BI;Biella;Piemonte;1188;1860;17463;10,7
+BO;Bologna;Emilia-Romagna;11352;17773;87963;20,2
+BZ;Bolzano;Trentino-Alto Adige;4396;6882;37678;18,3
+BS;Brescia;Lombardia;7039;11020;92315;11,9
+BR;Brindisi;Puglia;1194;3216;28453;11,3
+CA;Cagliari;Sardegna;13773;37095;32049;115,7
+CL;Caltanissetta;Sicilia;452;1217;16610;7,3
+CB;Campobasso;Molise;533;1436;17476;8,2
+CE;Caserta;Campania;1700;4579;45512;10,1
+CT;Catania;Sicilia;1556;4191;64927;6,5
+CZ;Catanzaro;Calabria;1193;3213;24233;13,3
+CH;Chieti;Abruzzo;1643;4425;30588;14,5
+CO;Como;Lombardia;3805;5957;46726;12,7
+CS;Cosenza;Calabria;1753;4721;47141;10,0
+CR;Cremona;Lombardia;1547;2422;28872;8,4
+KR;Crotone;Calabria;399;1075;10026;10,7
+CN;Cuneo;Piemonte;3938;6165;47797;12,9
+EN;Enna;Sicilia;400;1077;11498;9,4
+FM;Fermo;Marche;1060;1997;14921;13,4
+FE;Ferrara;Emilia-Romagna;2969;4648;32545;14,3
+FI;Firenze;Toscana;13049;24583;91213;27,0
+FG;Foggia;Puglia;1454;3916;41083;9,5
+FC;Forlì-Cesena;Emilia-Romagna;3531;5528;33737;16,4
+FR;Frosinone;Lazio;1294;2438;34299;7,1
+GE;Genova;Liguria;9756;15274;85196;17,9
+GO;Gorizia;Friuli-Venezia Giulia;1658;2596;13356;19,4
+GR;Grosseto;Toscana;2089;3935;20506;19,2
+IM;Imperia;Liguria;1832;2868;20487;14,0
+IS;Isernia;Molise;297;800;6766;11,8
+AQ;L'Aquila;Abruzzo;1653;4452;22980;19,4
+SP;La Spezia;Liguria;2427;3800;21164;18,0
+LT;Latina;Lazio;1847;3480;38140;9,1
+LE;Lecce;Puglia;3502;9432;62978;15,0
+LC;Lecco;Lombardia;2115;3311;27225;12,2
+LI;Livorno;Toscana;3760;7083;30866;22,9
+LO;Lodi;Lombardia;939;1470;15980;9,2
+LU;Lucca;Toscana;4419;8325;33997;24,5
+MC;Macerata;Marche;2749;5179;27309;19,0
+MN;Mantova;Lombardia;2261;3540;32508;10,9
+MS;Massa-Carrara;Toscana;1371;2583;18028;14,3
+MT;Matera;Basilicata;389;1048;14154;7,4
+ME;Messina;Sicilia;2479;6677;44130;15,1
+MI;Milano;Lombardia;30837;48279;258539;18,7
+MO;Modena;Emilia-Romagna;7884;12343;55054;22,4
+MB;Monza e della Brianza;Lombardia;6652;10414;67854;15,3
+NA;Napoli;Campania;6433;17326;151111;11,5
+NO;Novara;Piemonte;2461;3853;29372;13,1
+NU;Nuoro;Sardegna;5172;13930;17375;80,2
+OR;Oristano;Sardegna;3798;10229;14314;71,5
+PD;Padova;Veneto;7203;11277;73668;15,3
+PA;Palermo;Sicilia;3035;8174;77438;10,6
+PR;Parma;Emilia-Romagna;3641;5700;36321;15,7
+PV;Pavia;Lombardia;2770;4337;44690;9,7
+PG;Perugia;Umbria;7426;13990;58034;24,1
+PU;Pesaro e Urbino;Marche;3195;6019;29569;20,4
+PE;Pescara;Abruzzo;1786;4810;25333;19,0
+PC;Piacenza;Emilia-Romagna;2475;3875;24790;15,6
+PI;Pisa;Toscana;4946;9318;34994;26,6
+PT;Pistoia;Toscana;3384;6375;25905;24,6
+PN;Pordenone;Friuli-Venezia Giulia;3647;5710;26197;21,8
+PZ;Potenza;Basilicata;967;2604;26907;9,7
+PO;Prato;Toscana;2575;4851;19706;24,6
+RG;Ragusa;Sicilia;582;1568;20304;7,7
+RA;Ravenna;Emilia-Romagna;3507;5491;35137;15,6
+RC;Reggio Calabria;Calabria;1222;3291;35816;9,2
+RE;Reggio Emilia;Emilia-Romagna;4913;7692;38807;19,8
+RI;Rieti;Lazio;757;1426;12793;11,1
+RN;Rimini;Emilia-Romagna;3254;5095;27375;18,6
+RM;Roma;Lazio;32699;61602;314864;19,6
+RO;Rovigo;Veneto;1313;2056;19500;10,5
+SA;Salerno;Campania;5295;14261;69043;20,7
+SS;Sassari;Sardegna;7019;18904;36961;51,1
+SV;Savona;Liguria;2413;3778;29163;13,0
+SI;Siena;Toscana;3166;5964;24220;24,6
+SR;Siracusa;Sicilia;478;1287;24693;5,2
+SO;Sondrio;Lombardia;975;1526;14333;10,6
+SU;Sud Sardegna;Sardegna;3148;8479;28808;29,4
+TA;Taranto;Puglia;1877;5055;41285;12,2
+TE;Teramo;Abruzzo;1909;5142;23607;21,8
+TR;Terni;Umbria;1858;3500;21478;16,3
+TO;Torino;Piemonte;16955;26545;196626;13,5
+TP;Trapani;Sicilia;922;2483;31142;8,0
+TN;Trento;Trentino-Alto Adige;3845;6020;41790;14,4
+TV;Treviso;Veneto;5598;8764;68483;12,8
+TS;Trieste;Friuli-Venezia Giulia;2476;3876;23897;16,2
+UD;Udine;Friuli-Venezia Giulia;6964;10903;48609;22,4
+VA;Varese;Lombardia;6048;9469;72813;13,0
+VE;Venezia;Veneto;6911;10820;72838;14,9
+VB;Verbano-Cusio-Ossola;Piemonte;1158;1813;14618;12,4
+VC;Vercelli;Piemonte;971;1520;15459;9,8
+VR;Verona;Veneto;6923;10839;71382;15,2
+VV;Vibo Valentia;Calabria;390;1050;10630;9,9
+VI;Vicenza;Veneto;5859;9173;66271;13,8
+VT;Viterbo;Lazio;1481;2790;23903;11,7

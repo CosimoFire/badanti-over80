@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Badanti e anziani per provincia – Radar QN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<style>
+  .m-legend { margin: 22px 0 0; max-width: 420px; }
+  .m-legend__t { font-size: 12px; font-weight: 600; margin: 0 0 24px; }
+  .m-legend__bar { position: relative; height: 10px; border-radius: 2px; }
+  .m-legend__avg { position: absolute; top: -4px; width: 1.5px; height: 18px; background: var(--ink); }
+  .m-legend__avgl { position: absolute; top: -20px; font-size: 12px; color: var(--ink); white-space: nowrap; transform: translateX(6px); }
+  .m-legend__ticks { position: relative; height: 18px; margin-top: 4px; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .m-legend__ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .m-legend__ticks span:first-child { transform: none; }
+  .m-legend__ticks span:last-child { transform: translateX(-100%); }
+  .prov { stroke: var(--bg); stroke-width: 0.6; cursor: pointer; }
+  .prov.is-on { stroke: var(--ink); stroke-width: 1.5; }
+</style>
+</head>
+<body>
+<main class="radar">
+  <header>
+    <h1 class="r-title">Badanti e anziani, la mappa delle province</h1>
+    <p class="r-sub">Badanti stimate (regolari e irregolari) ogni 100 residenti con 80 anni e più, per provincia. Anno 2025</p>
+  </header>
+  <div class="m-legend" aria-hidden="true">
+    <p class="m-legend__t">Badanti ogni 100 over 80</p>
+    <div class="m-legend__bar" id="leg-bar"><div class="m-legend__avg" id="leg-avg"></div><span class="m-legend__avgl" id="leg-avgl"></span></div>
+    <div class="m-legend__ticks" id="leg-ticks"></div>
+  </div>
+  <figure class="r-chart" id="chart" style="margin-top:28px"></figure>
+  <p class="r-note">Badanti stimate: rapporti di lavoro regolari registrati dall’Inps più una stima di quelli irregolari. Si assume un’irregolarità media nazionale del 47%, più bassa al Nord e più alta nel Mezzogiorno secondo il divario territoriale Istat del lavoro non regolare. In Sardegna i valori sono molto alti perché i programmi regionali finanziano l’assunzione di assistenti familiari anche per persone con disabilità sotto gli 80 anni. La scala dei colori si ferma a 30.</p>
+  <footer class="r-foot">
+    <span>Fonte: Inps, Osservatorio sui lavoratori domestici (badanti, 2025); Istat, popolazione residente al 1° gennaio 2025 ed economia non osservata</span>
+    <span>Elaborazione Radar – QN</span>
+  </footer>
+</main>
+<script>
+(function () {
+  var R = Radar, fmt = R.fmt;
+  var DMAX = 30;   // la scala si ferma a 30 ("30 e oltre"): la Sardegna va molto oltre
+  function scala() {
+    var cs = getComputedStyle(document.documentElement);
+    var c = ["--blue-5", "--blue-4", "--blue-3", "--blue-2", "--blue-1"].map(function (v) { return cs.getPropertyValue(v).trim(); });
+    return d3.scaleLinear().domain([0, DMAX * .25, DMAX * .5, DMAX * .75, DMAX]).range(c).interpolate(d3.interpolateLab).clamp(true);
+  }
+  Promise.all([R.loadCSV("../data/province.csv"), R.loadCSV("../data/regioni.csv"),
+    fetch("../data/province.geojson", { cache: "no-cache" }).then(function (r) { return r.json(); })])
+    .then(function (res) {
+      var rows = res[0], geo = res[2], by = {};
+      rows.forEach(function (r) {
+        by[r["Sigla"]] = { nome: r["Provincia"], reg: R.num(r["Badanti regolari"]), tot: R.num(r["Badanti stimate"]), o80: R.num(r["Over 80"]), q: R.num(r["Ogni 100 over 80"]) };
+      });
+      var media = R.num(res[1].filter(function (r) { return r["Regione"] === "Italia"; })[0]["Ogni 100 over 80"]);
+      var host = document.getElementById("chart"), tip = R.tooltip(host), clear = function () {};
+      R.dismissOutside(host, function () { tip.hide(); clear(); });
+      function legenda(narrow) {
+        var s = scala();
+        d3.select("#leg-bar").style("background", "linear-gradient(90deg," + d3.range(0, 21).map(function (i) { return s(DMAX * i / 20) + " " + (i * 5) + "%"; }).join(",") + ")");
+        d3.select("#leg-avg").style("left", (media / DMAX * 100) + "%");
+        d3.select("#leg-avgl").style("left", (media / DMAX * 100) + "%").text("Italia " + fmt(media, 1));
+        d3.select("#leg-ticks").selectAll("span").data([0, 10, 20, 30]).join("span")
+          .style("left", function (d) { return (d / DMAX * 100) + "%"; })
+          .text(function (d) { return d < DMAX ? d : (narrow ? "30+" : "30 e oltre"); });
+      }
+      var srt = rows.slice().sort(function (a, b) { return R.num(a["Ogni 100 over 80"]) - R.num(b["Ogni 100 over 80"]); });
+      var draw;
+      R.responsive(host, draw = function (W, phase) {
+        legenda(R.isNarrow(W));
+        var proj = d3.geoConicConformal().parallels([38, 46]).rotate([-12.5, 0]).fitWidth(W, geo);
+        var path = d3.geoPath(proj), H = Math.ceil(path.bounds(geo)[1][1] + 4), col = scala();
+        d3.select(host).select("svg").remove();
+        var svg = d3.select(host).insert("svg", ".r-tip").attr("width", W).attr("height", H).attr("role", "img")
+          .attr("aria-label", "Mappa delle province: in Italia ci sono in media " + fmt(media, 1) + " badanti stimate ogni 100 over 80. I valori più bassi sono a " +
+            srt.slice(0, 3).map(function (r) { return r["Provincia"] + " (" + fmt(R.num(r["Ogni 100 over 80"]), 1) + ")"; }).join(", ") +
+            "; i più alti a " + srt.slice(-3).reverse().map(function (r) { return r["Provincia"] + " (" + fmt(R.num(r["Ogni 100 over 80"]), 1) + ")"; }).join(", ") + ".");
+        svg.append("title").text("Badanti stimate ogni 100 over 80 per provincia, 2025");
+        var prov = svg.append("g").selectAll("path").data(geo.features).join("path")
+          .attr("class", "prov mark").attr("d", path)
+          .style("fill", function (f) { return col(by[f.properties.sigla].q); });
+        R.enter(prov, phase, function (s) { s.style("opacity", 0); }, function (s) { s.style("opacity", 1); });
+        function on(ev, f) {
+          var d = by[f.properties.sigla], pt = d3.pointer(ev, host);
+          prov.classed("is-on", function (x) { return x === f; });
+          d3.select(this).raise();
+          tip.show(R.tipHTML({ title: d.nome, value: fmt(d.q, 1), unit: "badanti ogni 100 over 80",
+            rows: [["Badanti stimate", fmt(d.tot, 0)], ["di cui regolari (Inps)", fmt(d.reg, 0)], ["Residenti con 80 anni e più", fmt(d.o80, 0)]] }), pt[0], pt[1]);
+        }
+        clear = function () { prov.classed("is-on", false); };
+        prov.on("pointermove pointerdown", on).on("pointerleave", function (ev) { if (ev.pointerType === "mouse") { tip.hide(); clear(); } });
+      });
+      new MutationObserver(function () { draw(Math.floor(host.getBoundingClientRect().width), "static"); R.scheduleHeight(); })
+        .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-bg"] });
+    }).catch(function (e) { R.fail("#chart", e); });
+})();
+</script>
+</body>
+</html>
