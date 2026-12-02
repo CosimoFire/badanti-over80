@@ -17,7 +17,7 @@ BO;Bologna;Emilia-Romagna;11352;17773;87963;20,2
 BZ;Bolzano;Trentino-Alto Adige;4396;6882;37678;18,3
 BS;Brescia;Lombardia;7039;11020;92315;11,9
 BR;Brindisi;Puglia;1194;3216;28453;11,3
-CA;Cagliari;Sardegna;13773;37095;32049;115,7
+CA;Cagliari;Sardegna;13773;18409;32049;57,4
 CL;Caltanissetta;Sicilia;452;1217;16610;7,3
 CB;Campobasso;Molise;533;1436;17476;8,2
 CE;Caserta;Campania;1700;4579;45512;10,1
@@ -59,8 +59,8 @@ MO;Modena;Emilia-Romagna;7884;12343;55054;22,4
 MB;Monza e della Brianza;Lombardia;6652;10414;67854;15,3
 NA;Napoli;Campania;6433;17326;151111;11,5
 NO;Novara;Piemonte;2461;3853;29372;13,1
-NU;Nuoro;Sardegna;5172;13930;17375;80,2
-OR;Oristano;Sardegna;3798;10229;14314;71,5
+NU;Nuoro;Sardegna;5172;7685;17375;44,2
+OR;Oristano;Sardegna;3798;5869;14314;41,0
 PD;Padova;Veneto;7203;11277;73668;15,3
 PA;Palermo;Sicilia;3035;8174;77438;10,6
 PR;Parma;Emilia-Romagna;3641;5700;36321;15,7
@@ -83,12 +83,12 @@ RN;Rimini;Emilia-Romagna;3254;5095;27375;18,6
 RM;Roma;Lazio;32699;61602;314864;19,6
 RO;Rovigo;Veneto;1313;2056;19500;10,5
 SA;Salerno;Campania;5295;14261;69043;20,7
-SS;Sassari;Sardegna;7019;18904;36961;51,1
+SS;Sassari;Sardegna;7019;12366;36961;33,5
 SV;Savona;Liguria;2413;3778;29163;13,0
 SI;Siena;Toscana;3166;5964;24220;24,6
 SR;Siracusa;Sicilia;478;1287;24693;5,2
 SO;Sondrio;Lombardia;975;1526;14333;10,6
-SU;Sud Sardegna;Sardegna;3148;8479;28808;29,4
+SU;Sud Sardegna;Sardegna;3148;7315;28808;25,4
 TA;Taranto;Puglia;1877;5055;41285;12,2
 TE;Teramo;Abruzzo;1909;5142;23607;21,8
 TR;Terni;Umbria;1858;3500;21478;16,3
