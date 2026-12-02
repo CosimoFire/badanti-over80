@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bambini e over 80 – Radar QN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<style>
+  .ctl { display: flex; align-items: center; gap: 12px; margin: 18px 0 6px; }
+  .ctl button { font: 600 13px var(--sans); color: var(--bg); background: var(--ink); border: 0; border-radius: 2px; padding: 7px 12px; cursor: pointer; min-width: 74px; }
+  .ctl input[type=range] { flex: 1; accent-color: var(--blue); }
+  .yr { font: 700 44px/1 var(--serif); color: var(--ink); font-variant-numeric: tabular-nums; margin: 14px 0 4px; }
+  .ratio { font-size: 15px; color: var(--ink); margin: 0 0 14px; min-height: 20px; }
+  .ratio b { color: var(--red); }
+  .grp-t { font-size: 13px; font-weight: 600; fill: var(--ink); }
+  .grp-n { font-size: 13px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .key { font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+  .key i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--ink-2); margin-right: 6px; vertical-align: -1px; }
+</style>
+</head>
+<body>
+<main class="radar">
+  <header>
+    <h1 class="r-title">Più anziani che bambini</h1>
+    <p class="r-sub">Bambini sotto i 10 anni e persone con 80 anni e più residenti in Italia al 1° gennaio, dal 1960 al 2025</p>
+  </header>
+  <div class="ctl">
+    <button id="play" type="button">Pausa</button>
+    <input id="slider" type="range" aria-label="Anno">
+  </div>
+  <div class="yr" id="yr"></div>
+  <p class="ratio" id="ratio"></p>
+  <figure class="r-chart" id="chart" style="margin:0"></figure>
+  <p class="key">Ogni figura rappresenta 100mila persone</p>
+  <footer class="r-foot">
+    <span>Fonte: Eurostat su dati Istat (demo_pjan, demo_pjangroup)</span>
+    <span>Elaborazione Radar – QN</span>
+  </footer>
+</main>
+<script>
+(function () {
+  var R = Radar, fmt = R.fmt, UNIT = 100000, STEP = 360;
+  R.loadCSV("../data/storico.csv").then(function (rows) {
+    var data = rows.map(function (r) { return { y: +r["Anno"], b: R.num(r["Under 10"]), o: R.num(r["Over 80"]) }; });
+    var maxDots = d3.max(data, function (d) { return Math.round(Math.max(d.b, d.o) / UNIT); });
+    var host = document.getElementById("chart"), slider = document.getElementById("slider"), btn = document.getElementById("play");
+    slider.min = 0; slider.max = data.length - 1; slider.value = 0;
+    var i = 0, timer = null, W = 0, geo = null, svg = null;
+
+    function layout(w) {
+      var narrow = R.isNarrow(w), gap = narrow ? 16 : 40;
+      var gw = (w - gap) / 2;
+      // pallini disposti a girasole (fillotassi): il cerchio si allarga dal centro verso l'esterno
+      var s = Math.min(13, (gw - 8) / (2 * Math.sqrt(maxDots + 0.5)));
+      var R0 = s * Math.sqrt(maxDots + 0.5) + s;
+      return { gw: gw, gap: gap, s: s, r: s * 0.72, top: 46, R0: R0, h: 46 + 2 * R0 + 4 };
+    }
+    var GOLD = Math.PI * (3 - Math.sqrt(5));
+    function pos(k, g, left) {
+      var cx = (left ? 0 : g.gw + g.gap) + g.gw / 2, cy = g.top + g.R0;
+      var rr = g.s * Math.sqrt(k + 0.5), a = k * GOLD;
+      return [cx + rr * Math.cos(a), cy + rr * Math.sin(a)];
+    }
+    function build() {
+      W = Math.floor(host.getBoundingClientRect().width);
+      geo = layout(W);
+      d3.select(host).selectAll("svg").remove();
+      svg = d3.select(host).append("svg").attr("width", W).attr("height", geo.h).attr("role", "img")
+        .attr("aria-label", "Pittogrammi animati: nel 1960 c'erano 8 over 80 ogni 100 bambini sotto i 10 anni, nel 2025 106. Il sorpasso è avvenuto nel 2024.");
+      [["Bambini sotto i 10 anni", geo.gw / 2, "gb"], ["Over 80", geo.gw + geo.gap + geo.gw / 2, "go"]].forEach(function (t) {
+        svg.append("text").attr("class", "grp-t").attr("x", t[1]).attr("y", 14).attr("text-anchor", "middle").text(t[0]);
+        svg.append("text").attr("class", "grp-n").attr("id", t[2]).attr("x", t[1]).attr("y", 32).attr("text-anchor", "middle");
+      });
+      // pittogrammi (viewBox 24x24): bambino e anziano con bastone
+      var defs = svg.append("defs");
+      var kid = defs.append("symbol").attr("id", "ic-b").attr("viewBox", "0 0 24 24");
+      kid.append("circle").attr("cx", 12).attr("cy", 6.2).attr("r", 3.6).attr("fill", "currentColor");
+      kid.append("path").attr("fill", "currentColor")
+        .attr("d", "M7.2 11.2h9.6l1.8 6.3h-2.9l-.3 5.7h-2.6v-4.2h-1.6v4.2H8.6l-.3-5.7H5.4z");
+      var old = defs.append("symbol").attr("id", "ic-o").attr("viewBox", "0 0 24 24");
+      old.append("circle").attr("cx", 10.4).attr("cy", 3.8).attr("r", 2.9).attr("fill", "currentColor");
+      old.append("path").attr("fill", "currentColor")
+        .attr("d", "M7.4 8h4.6c1.1 0 1.9.7 2.2 1.7l1.4 5.1-1.8.5-1.1-3.4v11.3h-2.4l-.3-7h-.6l-.6 7H6.4l.4-11.8-.9 3.6-1.8-.4 1.3-4.6c.3-1.2 1-2 2-2z");
+      old.append("path").attr("fill", "none").attr("stroke", "currentColor").attr("stroke-width", 1.4).attr("stroke-linecap", "round")
+        .attr("d", "M15.6 15.4l1.6 7.9M15.6 15.4c.6-.9 1.6-.8 2 .1");
+      svg.append("g").attr("class", "db"); svg.append("g").attr("class", "do");
+      render(false);
+    }
+    function dots(cls, n, left, color, anim, icon) {
+      var g = svg.select("." + cls), z = geo.s * 1.75;
+      g.selectAll("use").interrupt();
+      var sel = g.selectAll("use").data(d3.range(n), function (d) { return d; });
+      var dur = anim && !R.reduced ? STEP * 0.9 : 0;
+      var en = sel.enter().append("use").attr("href", "#" + icon)
+        .attr("width", z).attr("height", z)
+        .attr("x", function (k) { return pos(k, geo, left)[0] - z / 2; }).attr("y", function (k) { return pos(k, geo, left)[1] - z / 2; })
+        .style("color", color);
+      if (!dur) { sel.exit().remove(); en.style("opacity", 1); sel.style("opacity", 1); return; }
+      sel.exit().transition().duration(dur).style("opacity", 0).remove();
+      en.style("opacity", 0).transition().duration(dur).style("opacity", 1);
+    }
+    function render(anim) {
+      var d = data[i];
+      var nb = Math.round(d.b / UNIT), no = Math.round(d.o / UNIT), per100 = Math.round(d.o / d.b * 100);
+      dots("db", nb, true, "var(--grey-3)", anim, "ic-b");
+      dots("do", no, false, "var(--blue)", anim, "ic-o");
+      svg.select("#gb").text(fmt(d.b / 1e6, 1) + " milioni");
+      svg.select("#go").text(fmt(d.o / 1e6, 1) + " milioni");
+      document.getElementById("yr").textContent = d.y;
+      document.getElementById("ratio").innerHTML = (d.o >= d.b ? "<b>" + per100 + " over 80</b>" : per100 + " over 80") + " ogni 100 bambini";
+      slider.value = i;
+    }
+    function stop() { if (timer) { timer.stop(); timer = null; } btn.textContent = "Avvia"; }
+    function play() {
+      if (i >= data.length - 1) { i = 0; render(false); }
+      btn.textContent = "Pausa";
+      timer = d3.interval(function () {
+        if (i >= data.length - 1) { stop(); return; }
+        i++; render(true);
+      }, STEP);
+    }
+    btn.addEventListener("click", function () { timer ? stop() : play(); });
+    slider.addEventListener("input", function () { stop(); i = +slider.value; render(false); });
+
+    build();
+    var lastW = W;
+    new ResizeObserver(function () { var w = Math.floor(host.getBoundingClientRect().width); if (w !== lastW) { lastW = w; build(); } }).observe(host);
+    // parte quando entra nello schermo
+    if (R.reduced) { i = data.length - 1; render(false); stop(); }
+    else {
+      btn.textContent = "Avvia";
+      new IntersectionObserver(function (es, ob) { if (es[0].isIntersecting) { ob.disconnect(); play(); } }, { threshold: 0.4 }).observe(host);
+    }
+  }).catch(function (e) { R.fail("#chart", e); });
+})();
+</script>
+</body>
+</html>

@@ -14,3 +14,4 @@ nSardegna: i contratti regolari oltre l'intensità del resto d'Italia (8,53 ogni
 - `tabella-stime/` – tabella per regione con regolari, irregolari stimate e intervallo
 - `treemap-nazionalita/` – treemap delle badanti regolari per area di provenienza
 - `barre-eta/` – barre delle badanti regolari per classe di età
+- `pallini-storico/` – animazione bambini sotto i 10 anni e over 80, 1960-2025

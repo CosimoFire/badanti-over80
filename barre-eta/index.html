@@ -18,7 +18,7 @@
 <body>
 <main class="radar">
   <header>
-    <h1 class="r-title">Le badanti per età</h1>
+    <h1 class="r-title">Il ricambio generazionale che non c’è</h1>
     <p class="r-sub">Badanti con contratto regolare per classe di età. Anno 2025</p>
   </header>
   <figure class="r-chart" id="chart" style="margin-top:20px"></figure>
@@ -37,19 +37,24 @@
     var top = data.filter(function (d) { return d.v === max; })[0];
     var host = document.getElementById("chart");
     R.responsive(host, function (W, phase) {
-      var L = 82, RV = 58, bh = 22, gap = 8, H = data.length * (bh + gap) - gap;
-      var x = d3.scaleLinear().domain([0, max]).range([0, W - L - RV]);
+      var L = 82, RV = 16, bh = 22, gap = 8, AX = 22, H = data.length * (bh + gap) - gap + AX;
+      var x = d3.scaleLinear().domain([0, max]).nice().range([0, W - L - RV]);
       d3.select(host).select("svg").remove();
       var svg = d3.select(host).append("svg").attr("width", W).attr("height", H).attr("role", "img")
         .attr("aria-label", "Barre: la classe di età più numerosa è " + top.c + " anni, con " + fmt(top.v, 0) + " badanti regolari.");
       svg.append("title").text("Badanti regolari per classe di età, 2025");
-      var g = svg.selectAll("g").data(data).join("g").attr("transform", function (d, i) { return "translate(0," + i * (bh + gap) + ")"; });
+      var tk = x.ticks(R.isNarrow(W) ? 3 : 5);
+      var ax = svg.append("g").attr("class", "ax");
+      ax.selectAll("line").data(tk).join("line").attr("x1", function (t) { return L + x(t); }).attr("x2", function (t) { return L + x(t); })
+        .attr("y1", 0).attr("y2", H - AX + 2).style("stroke", "var(--rule)");
+      ax.selectAll("text").data(tk).join("text").attr("x", function (t) { return L + x(t); }).attr("y", H - 4).attr("text-anchor", "middle")
+        .attr("class", "val").style("fill", "var(--ink-2)").text(function (t) { return fmt(t, 0); });
+      var g = svg.selectAll("g.r").data(data).join("g").attr("class", "r").attr("transform", function (d, i) { return "translate(0," + i * (bh + gap) + ")"; });
       g.append("text").attr("class", "lab").attr("y", bh / 2).attr("dy", "0.35em").style("fill", "var(--ink)").text(function (d) { return d.c; });
       var bar = g.append("path").attr("class", "mark").style("fill", function (d) { return d === top ? "var(--red)" : "var(--blue)"; });
-      var val = g.append("text").attr("class", "val").attr("y", bh / 2).attr("dy", "0.35em").style("fill", "var(--ink)");
+      bar.append("title").text(function (d) { return d.c + ": " + fmt(d.v, 0) + " badanti"; });
       function set(k) {
         bar.attr("d", function (d) { return R.barPathH(L, 0, x(d.v) * k, bh, 2); });
-        val.attr("x", function (d) { return L + x(d.v) * k + 6; }).text(function (d) { return fmt(Math.round(d.v * k), 0); });
       }
       if (phase === "play") {
         set(0);

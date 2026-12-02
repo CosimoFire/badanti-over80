@@ -84,6 +84,20 @@
           .style("fill", function (d) { return chiaro(c(d.q)) ? "var(--on-light)" : "var(--on-dark)"; });
         vals.each(function (d) { R.countUp(d3.select(this), d.q, p1, phase); });
 
+        // annotazione opzionale sotto un quadrato (o.nota = {sigla, testo})
+        if (o.nota) {
+          var nd = data.filter(function (d) { return d.g[2] === o.nota.sigla; })[0];
+          if (nd) {
+            var an = svg.append("g").attr("transform", "translate(" + gx + "," + LEG + ")").style("pointer-events", "none");
+            var ax = nd.g[0] * (T + G) + T / 2, ay = nd.g[1] * (T + G) + T;
+            an.append("circle").attr("cx", ax).attr("cy", ay).attr("r", 2.5).style("fill", "var(--ink)");
+            an.append("line").attr("x1", ax).attr("x2", ax).attr("y1", ay).attr("y2", ay + 18).style("stroke", "var(--ink)").attr("stroke-width", 0.75);
+            var at = an.append("text").attr("x", 0).attr("y", ay + 33).attr("class", "annotation").style("font-size", (narrow ? 12 : 13) + "px")
+              .style("fill", "var(--ink)").style("paint-order", "stroke").style("stroke", "var(--bg)").style("stroke-width", 3).text(o.nota.testo);
+            R.wrap(at, Math.max(120, 4 * (T + G) - 12));
+          }
+        }
+
         tiles.on("pointerenter pointerdown", function (ev, d) {
           tiles.classed("is-dimmed", function (q) { return q !== d; });
           tip.show(R.tipHTML(o.tip ? o.tip(d, it) : {
