@@ -86,7 +86,7 @@
 
         tiles.on("pointerenter pointerdown", function (ev, d) {
           tiles.classed("is-dimmed", function (q) { return q !== d; });
-          tip.show(R.tipHTML({
+          tip.show(R.tipHTML(o.tip ? o.tip(d, it) : {
             title: d.nome, value: p1(d.q), unit: "badanti ogni 100 over 80",
             rows: [["Badanti stimate", fmt(d.tot, 0)], ["di cui regolari (Inps)", fmt(d.reg, 0)], ["Residenti con 80 anni e più", fmt(d.o80, 0)], ["Italia", p1(it.q)]]
           }), gx + d.g[0] * (T + G) + T / 2, LEG + d.g[1] * (T + G) + T / 2);

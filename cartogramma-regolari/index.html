@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Badanti regolari per regione – Radar QN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<script src="../assets/cartogramma-regioni.js"></script>
+</head>
+<body>
+<main class="radar">
+  <header>
+    <h1 class="r-title">Badanti e anziani, la mappa delle regioni</h1>
+    <p class="r-sub">Badanti con contratto regolare ogni 100 residenti con 80 anni e più, per regione. Anno 2025</p>
+  </header>
+  <figure class="r-chart" id="mappa"></figure>
+  <p class="r-note">Rapporti di lavoro domestico come badante registrati dall’Inps nel 2025. In Sardegna il valore è alto perché i piani personalizzati regionali (legge 162/1998) finanziano l’assunzione di assistenti familiari per persone con disabilità grave di ogni età. La scala dei colori va da 3 a 15.</p>
+  <footer class="r-foot">
+    <span>Fonte: Inps, Osservatorio sui lavoratori domestici (badanti, 2025); Istat, popolazione residente al 1° gennaio 2025</span>
+    <span>Elaborazione Radar – QN</span>
+  </footer>
+</main>
+<script>
+RadarCartogramma({
+  host: "#mappa", csv: "../data/regioni_regolari.csv", dmin: 3, dmax: 15, ticks: [3, 6, 9, 12, 15], oltre: true,
+  unita: "badanti regolari ogni 100 residenti con 80 anni e più",
+  titolo: "Badanti regolari ogni 100 over 80 per regione, 2025",
+  tip: function (d, it) {
+    return { title: d.nome, value: Radar.fmt(d.q, 1), unit: "badanti regolari ogni 100 over 80",
+      rows: [["Badanti regolari (Inps)", Radar.fmt(d.reg, 0)], ["Residenti con 80 anni e più", Radar.fmt(d.o80, 0)], ["Italia", Radar.fmt(it.q, 1)]] };
+  }
+});
+</script>
+</body>
+</html>

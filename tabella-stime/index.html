@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Badanti regolari e irregolari – Radar QN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<style>
+  .t { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; margin-top: 18px; }
+  .t th { font-size: 12px; font-weight: 600; color: var(--ink-2); text-align: right; padding: 0 0 8px 10px; vertical-align: bottom; line-height: 1.25; }
+  .t th:first-child, .t td:first-child { text-align: left; padding-left: 0; }
+  .t td { text-align: right; padding: 7px 0 7px 10px; border-top: 1px solid var(--rule); color: var(--ink); white-space: nowrap; }
+  .t td.tot { font-weight: 700; }
+  .t td.rng { color: var(--ink-2); font-size: 13px; }
+  .t tr.it td { font-weight: 700; border-top: 1.5px solid var(--ink); }
+  .t tbody tr:hover td { background: var(--rule); }
+  @media (max-width: 520px) { .t { font-size: 13px; } .t .opt { display: none; } }
+</style>
+</head>
+<body>
+<main class="radar">
+  <header>
+    <h1 class="r-title">Badanti regolari e irregolari, le stime per regione</h1>
+    <p class="r-sub">Badanti con contratto regolare e stima di quelle senza contratto, per regione. Anno 2025</p>
+  </header>
+  <figure class="r-chart" id="tab" style="margin:0"></figure>
+  <p class="r-note">Regolari: rapporti di lavoro registrati dall’Inps. Irregolari: stima con un’irregolarità media nazionale del 47% nello scenario centrale (40% e 52% per l’intervallo), più bassa al Nord e più alta nel Mezzogiorno secondo il divario territoriale Istat del lavoro non regolare. In Sardegna i contratti finanziati dai piani personalizzati regionali (legge 162/1998) sono considerati tutti regolari. Valori stimati arrotondati alle centinaia.</p>
+  <footer class="r-foot">
+    <span>Fonte: Inps, Osservatorio sui lavoratori domestici (badanti, 2025); Istat, popolazione residente al 1° gennaio 2025 ed economia non osservata</span>
+    <span>Elaborazione Radar – QN</span>
+  </footer>
+</main>
+<script>
+(function () {
+  var R = Radar, fmt = R.fmt;
+  R.loadCSV("../data/stime_regioni.csv").then(function (rows) {
+    var t = d3.select("#tab").append("table").attr("class", "t");
+    t.append("thead").append("tr").selectAll("th")
+      .data([["Regione", ""], ["Regolari", ""], ["Irregolari stimate", ""], ["Totale stimato", ""], ["Quota irregolari", ""], ["Intervallo del totale", "opt"]])
+      .join("th").attr("class", function (d) { return d[1]; }).text(function (d) { return d[0]; });
+    t.append("tbody").selectAll("tr").data(rows).join("tr")
+      .attr("class", function (r) { return r["Regione"] === "Italia" ? "it" : null; })
+      .html(function (r) {
+        return "<td>" + r["Regione"] + "</td><td>" + fmt(R.num(r["Regolari"]), 0) + "</td><td>" + fmt(R.num(r["Irregolari stimate"]), 0) +
+          "</td><td class='tot'>" + fmt(R.num(r["Totale stimato"]), 0) + "</td><td>" + fmt(R.num(r["Quota irregolari %"]), 0) + "%</td>" +
+          "<td class='rng opt'>" + fmt(R.num(r["Totale minimo"]), 0) + "–" + fmt(R.num(r["Totale massimo"]), 0) + "</td>";
+      });
+    R.scheduleHeight && R.scheduleHeight();
+  }).catch(function (e) { R.fail("#tab", e); });
+})();
+</script>
+</body>
+</html>
