@@ -19,7 +19,7 @@
     <p class="r-sub">Badanti stimate (regolari e irregolari) ogni 100 residenti con 80 anni e più, per regione. Anno 2025</p>
   </header>
   <figure class="r-chart" id="mappa"></figure>
-  <p class="r-note">Badanti stimate: rapporti di lavoro regolari registrati dall’Inps più una stima di quelli irregolari. Si assume un’irregolarità media nazionale del 47%, più bassa al Nord e più alta nel Mezzogiorno secondo il divario territoriale Istat del lavoro non regolare. In Sardegna il valore è molto alto perché i programmi regionali finanziano l’assunzione di assistenti familiari anche per persone con disabilità sotto gli 80 anni. La scala dei colori si ferma a 30.</p>
+  <p class="r-note">Badanti stimate: rapporti di lavoro regolari registrati dall’Inps più una stima di quelli irregolari. Si assume un’irregolarità media nazionale del 47%, più bassa al Nord e più alta nel Mezzogiorno secondo il divario territoriale Istat del lavoro non regolare. In Sardegna il valore è molto alto perché i programmi regionali finanziano l’assunzione di assistenti familiari anche per persone con disabilità sotto gli 80 anni. La scala dei colori va da 8 a 26.</p>
   <footer class="r-foot">
     <span>Fonte: Inps, Osservatorio sui lavoratori domestici (badanti, 2025); Istat, popolazione residente al 1° gennaio 2025 ed economia non osservata</span>
     <span>Elaborazione Radar – QN</span>
@@ -27,7 +27,7 @@
 </main>
 <script>
 RadarCartogramma({
-  host: "#mappa", csv: "../data/regioni.csv", dmax: 30, ticks: [0, 10, 20, 30], oltre: true,
+  host: "#mappa", csv: "../data/regioni.csv", dmin: 8, dmax: 26, ticks: [8, 14, 20, 26], oltre: true,
   unita: "badanti stimate ogni 100 residenti con 80 anni e più",
   titolo: "Badanti stimate ogni 100 over 80 per regione, 2025"
 });

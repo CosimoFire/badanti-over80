@@ -36,7 +36,7 @@
     <div class="m-legend__ticks" id="leg-ticks"></div>
   </div>
   <figure class="r-chart" id="chart" style="margin-top:28px"></figure>
-  <p class="r-note">Badanti stimate: rapporti di lavoro regolari registrati dall’Inps più una stima di quelli irregolari. Si assume un’irregolarità media nazionale del 47%, più bassa al Nord e più alta nel Mezzogiorno secondo il divario territoriale Istat del lavoro non regolare. In Sardegna i valori sono molto alti perché i programmi regionali finanziano l’assunzione di assistenti familiari anche per persone con disabilità sotto gli 80 anni. La scala dei colori si ferma a 30.</p>
+  <p class="r-note">Badanti stimate: rapporti di lavoro regolari registrati dall’Inps più una stima di quelli irregolari. Si assume un’irregolarità media nazionale del 47%, più bassa al Nord e più alta nel Mezzogiorno secondo il divario territoriale Istat del lavoro non regolare. In Sardegna i valori sono molto alti perché i programmi regionali finanziano l’assunzione di assistenti familiari anche per persone con disabilità sotto gli 80 anni. La scala dei colori va da 5 a 30.</p>
   <footer class="r-foot">
     <span>Fonte: Inps, Osservatorio sui lavoratori domestici (badanti, 2025); Istat, popolazione residente al 1° gennaio 2025 ed economia non osservata</span>
     <span>Elaborazione Radar – QN</span>
@@ -45,11 +45,11 @@
 <script>
 (function () {
   var R = Radar, fmt = R.fmt;
-  var DMAX = 30;   // la scala si ferma a 30 ("30 e oltre"): la Sardegna va molto oltre
+  var DMIN = 5, DMAX = 30;   // la scala parte dal minimo e si ferma a 30 ("30 e oltre"): la Sardegna va molto oltre
   function scala() {
     var cs = getComputedStyle(document.documentElement);
     var c = ["--blue-5", "--blue-4", "--blue-3", "--blue-2", "--blue-1"].map(function (v) { return cs.getPropertyValue(v).trim(); });
-    return d3.scaleLinear().domain([0, DMAX * .25, DMAX * .5, DMAX * .75, DMAX]).range(c).interpolate(d3.interpolateLab).clamp(true);
+    return d3.scaleLinear().domain([0, .25, .5, .75, 1].map(function (t) { return DMIN + t * (DMAX - DMIN); })).range(c).interpolate(d3.interpolateLab).clamp(true);
   }
   Promise.all([R.loadCSV("../data/province.csv"), R.loadCSV("../data/regioni.csv"),
     fetch("../data/province.geojson", { cache: "no-cache" }).then(function (r) { return r.json(); })])
@@ -63,11 +63,12 @@
       R.dismissOutside(host, function () { tip.hide(); clear(); });
       function legenda(narrow) {
         var s = scala();
-        d3.select("#leg-bar").style("background", "linear-gradient(90deg," + d3.range(0, 21).map(function (i) { return s(DMAX * i / 20) + " " + (i * 5) + "%"; }).join(",") + ")");
-        d3.select("#leg-avg").style("left", (media / DMAX * 100) + "%");
-        d3.select("#leg-avgl").style("left", (media / DMAX * 100) + "%").text("Italia " + fmt(media, 1));
-        d3.select("#leg-ticks").selectAll("span").data([0, 10, 20, 30]).join("span")
-          .style("left", function (d) { return (d / DMAX * 100) + "%"; })
+        d3.select("#leg-bar").style("background", "linear-gradient(90deg," + d3.range(0, 21).map(function (i) { return s(DMIN + (DMAX - DMIN) * i / 20) + " " + (i * 5) + "%"; }).join(",") + ")");
+        var pos = function (v) { return ((v - DMIN) / (DMAX - DMIN) * 100) + "%"; };
+        d3.select("#leg-avg").style("left", pos(media));
+        d3.select("#leg-avgl").style("left", pos(media)).text("Italia " + fmt(media, 1));
+        d3.select("#leg-ticks").selectAll("span").data([5, 10, 15, 20, 25, 30]).join("span")
+          .style("left", pos)
           .text(function (d) { return d < DMAX ? d : (narrow ? "30+" : "30 e oltre"); });
       }
       var srt = rows.slice().sort(function (a, b) { return R.num(a["Ogni 100 over 80"]) - R.num(b["Ogni 100 over 80"]); });

@@ -41,7 +41,8 @@
         var narrow = R.isNarrow(W);
         // scala costruita a ogni disegno, così segue il tema (le variabili cambiano nel tema scuro)
         var col = d3.piecewise(d3.interpolateRgb, ["--blue-5", "--blue-4", "--blue-3", "--blue-2", "--blue-1"].map(css));
-        var c = function (v) { return col(Math.max(0, Math.min(1, v / o.dmax))); };
+        var d0 = o.dmin || 0, sp = o.dmax - d0;
+        var c = function (v) { return col(Math.max(0, Math.min(1, (v - d0) / sp))); };
         var G = narrow ? 4 : 5;
         var T = Math.min(74, Math.floor((W - G * (NC - 1)) / NC));
         var gw = NC * T + (NC - 1) * G, gx = Math.round((W - gw) / 2);
@@ -56,15 +57,15 @@
         var lw = Math.min(300, W - 4), lx = 0, ly = 22;
         var gid = "scala-" + o.host.replace(/\W/g, "");
         var gr = svg.append("defs").append("linearGradient").attr("id", gid);
-        d3.range(0, 1.0001, 0.1).forEach(function (t) { gr.append("stop").attr("offset", t).attr("stop-color", c(t * o.dmax)); });
+        d3.range(0, 1.0001, 0.1).forEach(function (t) { gr.append("stop").attr("offset", t).attr("stop-color", c(d0 + t * sp)); });
         svg.append("rect").attr("x", lx).attr("y", ly).attr("width", lw).attr("height", 10).attr("rx", 2).attr("fill", "url(#" + gid + ")");
         o.ticks.forEach(function (t, i) {
-          var x = lx + t / o.dmax * lw;
+          var x = lx + (t - d0) / sp * lw;
           svg.append("line").attr("x1", x).attr("x2", x).attr("y1", ly + 10).attr("y2", ly + 14).style("stroke", "var(--ink-2)").attr("stroke-width", 0.75);
           svg.append("text").attr("class", "tick-label").attr("x", x).attr("y", ly + 27)
             .attr("text-anchor", i === 0 ? "start" : i === o.ticks.length - 1 ? "end" : "middle").text(i === o.ticks.length - 1 && o.oltre ? t + "+" : String(t));
         });
-        var ix = lx + it.q / o.dmax * lw;
+        var ix = lx + (it.q - d0) / sp * lw;
         svg.append("path").attr("d", "M" + ix + "," + (ly - 2) + "L" + (ix - 4) + "," + (ly - 9) + "H" + (ix + 4) + "Z").style("fill", "var(--ink)");
         svg.append("text").attr("class", "series-label").attr("x", ix + 7).attr("y", ly - 3).style("font-size", "12px").text("Italia " + p1(it.q));
 
